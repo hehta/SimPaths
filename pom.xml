@@ -64,7 +64,7 @@
 							<transformers>
 								<transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
 								<transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-									<mainClass>simpaths.experiment.SimPathsStart</mainClass>
+									<mainClass>simpaths.intervention.NeetSingleRun</mainClass>
 								</transformer>
 							</transformers>
 						</configuration>
@@ -81,7 +81,7 @@
 							<transformers>
 								<transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
 								<transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-									<mainClass>simpaths.experiment.SimPathsMultiRun</mainClass>
+									<mainClass>simpaths.intervention.NeetMultiRun</mainClass>
 								</transformer>
 							</transformers>
 						</configuration>
