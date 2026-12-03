@@ -1,5 +1,6 @@
 package simpaths.intervention;
 
+import microsim.data.ExportCSV;
 import microsim.engine.AbstractSimulationManager;
 import microsim.event.Event;
 import microsim.event.EventGroup;
@@ -186,7 +187,7 @@ public class NeetInterventionManager extends AbstractSimulationManager implement
     }
 
     private void writeParticipants() {
-        Path dir = Path.of(getEngine().getCurrentExperiment().getOutputFolder(), "csv");
+        Path dir = Path.of(ExportCSV.directory);
         Path file = dir.resolve(CSV_FILE);
         double shock = cfg.mcsShock() ? cfg.mcsShockSize() : 0.;
         try {
