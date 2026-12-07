@@ -7,6 +7,7 @@ import microsim.event.EventGroup;
 import microsim.event.EventListener;
 import microsim.event.SingleTargetEvent;
 import simpaths.data.Parameters;
+import simpaths.model.BenefitUnit;
 import simpaths.model.Person;
 import simpaths.model.SimPathsModel;
 import simpaths.model.enums.Les_c4;
@@ -27,8 +28,7 @@ import java.util.stream.Collectors;
 
 /**
  * NEET return-to-work programme (main and ancillary modules) and its mental-health MCS shock, run as an extra
- * JAS-mine simulation manager next to SimPathsModel. It inserts four events into the model's schedule and changes
- * no SimPaths code. See NEET_INTERVENTION_GUIDE.md in the repository root.
+ * JAS-mine simulation manager next to SimPathsModel. It inserts four events into the model's schedule.
  */
 public class NeetInterventionManager extends AbstractSimulationManager implements EventListener {
 
@@ -42,7 +42,7 @@ public class NeetInterventionManager extends AbstractSimulationManager implement
     enum Processes { SELECT, AFTER_LABOUR_MARKET, MCS_SHOCK, RECORD_HISTORY }
 
     /** A person's state at the end of one simulated year. */
-    record YearState(int year, boolean uc, Les_c4 status, boolean atRisk) {
+    record YearState(int year, boolean onBenefits, Les_c4 status, boolean atRisk) {
         boolean unemployed() { return atRisk && status == Les_c4.NotEmployed; }
         boolean employed() { return status == Les_c4.EmployedOrSelfEmployed; }
     }
@@ -65,14 +65,15 @@ public class NeetInterventionManager extends AbstractSimulationManager implement
     /**
      * Module a person qualifies for in {@code year}, or null. {@code last} and {@code prev} are the person's states
      * at the end of years t-1 and t-2.
-     * MAIN: on UC and unemployed in both t-2 and t-1. ANCILLARY: employed in t-2, on UC and unemployed in t-1
-     * (UC in t-2 is not checked).
+     * "On benefits" means the benefit unit receives UC or a legacy (non-UC) benefit.
+     * MAIN: on benefits and unemployed in both t-2 and t-1. ANCILLARY: employed in t-2, on benefits and unemployed
+     * in t-1 (benefits in t-2 are not checked).
      */
     static Module classify(int year, int age, boolean atRiskNow, YearState last, YearState prev) {
         if (age < MIN_AGE || age > MAX_AGE || !atRiskNow || last == null || prev == null) return null;
         if (last.year() != year - 1 || prev.year() != year - 2) return null;
-        if (!last.uc() || !last.unemployed()) return null;
-        if (prev.uc() && prev.unemployed()) return Module.MAIN;
+        if (!last.onBenefits() || !last.unemployed()) return null;
+        if (prev.onBenefits() && prev.unemployed()) return Module.MAIN;
         return prev.employed() ? Module.ANCILLARY : null;
     }
 
@@ -176,11 +177,14 @@ public class NeetInterventionManager extends AbstractSimulationManager implement
         Map<Long, History> next = new HashMap<>();   // rebuilt each year, so people who left the population drop out
         for (Person person : model.getPersons()) {
             if (person.getDemAge() > MAX_AGE) continue;
-            // The person-level UC flag is only ever set from input data, so it is valid in the start year only;
-            // later years use the benefit unit's flag from that year's tax-benefit match.
-            boolean uc = startYear ? person.isReceivesBenefitsFlagUC() : person.getBenefitUnit().getReceivedUC() == 1;
+            // No tax-benefit match runs in the start year, so it uses the person-level UC / non-UC flags from input
+            // data; later years use the benefit unit's UC / legacy flags from that year's tax-benefit match.
+            BenefitUnit unit = person.getBenefitUnit();
+            boolean onBenefits = startYear
+                    ? person.isReceivesBenefitsFlagUC() || person.isReceivesBenefitsFlagNonUC()
+                    : unit.getReceivedUC() == 1 || unit.getReceivedLegacyBenefits() == 1;
             History old = history.get(person.getId());
-            YearState state = new YearState(year, uc, person.getLabC4(), person.atRiskOfWork());
+            YearState state = new YearState(year, onBenefits, person.getLabC4(), person.atRiskOfWork());
             next.put(person.getId(), new History(state, old == null ? null : old.last()));
         }
         history = next;

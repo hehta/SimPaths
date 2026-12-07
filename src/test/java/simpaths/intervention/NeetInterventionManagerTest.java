@@ -30,38 +30,38 @@ class NeetInterventionManagerTest {
 
     private static final int T = 2026;
 
-    private static YearState state(int year, boolean uc, Les_c4 status) {
-        return new YearState(year, uc, status, status != Les_c4.Student && status != Les_c4.Retired);
+    private static YearState state(int year, boolean onBenefits, Les_c4 status) {
+        return new YearState(year, onBenefits, status, status != Les_c4.Student && status != Les_c4.Retired);
     }
 
-    private static final YearState UNEMPLOYED_ON_UC_T1 = state(T - 1, true, Les_c4.NotEmployed);
-    private static final YearState UNEMPLOYED_ON_UC_T2 = state(T - 2, true, Les_c4.NotEmployed);
+    private static final YearState UNEMPLOYED_ON_BENEFITS_T1 = state(T - 1, true, Les_c4.NotEmployed);
+    private static final YearState UNEMPLOYED_ON_BENEFITS_T2 = state(T - 2, true, Les_c4.NotEmployed);
 
     @Test
-    void mainNeedsUcAndUnemploymentInBothYears() {
-        assertEquals(MAIN, classify(T, 18, true, UNEMPLOYED_ON_UC_T1, UNEMPLOYED_ON_UC_T2));
-        assertEquals(MAIN, classify(T, 24, true, UNEMPLOYED_ON_UC_T1, UNEMPLOYED_ON_UC_T2));
-        assertNull(classify(T, 20, true, UNEMPLOYED_ON_UC_T1, state(T - 2, false, Les_c4.NotEmployed)));
+    void mainNeedsBenefitsAndUnemploymentInBothYears() {
+        assertEquals(MAIN, classify(T, 18, true, UNEMPLOYED_ON_BENEFITS_T1, UNEMPLOYED_ON_BENEFITS_T2));
+        assertEquals(MAIN, classify(T, 24, true, UNEMPLOYED_ON_BENEFITS_T1, UNEMPLOYED_ON_BENEFITS_T2));
+        assertNull(classify(T, 20, true, UNEMPLOYED_ON_BENEFITS_T1, state(T - 2, false, Les_c4.NotEmployed)));
     }
 
     @Test
-    void ancillaryNeedsEmploymentThenUnemploymentAndIgnoresUcAtTMinus2() {
-        assertEquals(ANCILLARY, classify(T, 20, true, UNEMPLOYED_ON_UC_T1, state(T - 2, false, Les_c4.EmployedOrSelfEmployed)));
-        assertEquals(ANCILLARY, classify(T, 20, true, UNEMPLOYED_ON_UC_T1, state(T - 2, true, Les_c4.EmployedOrSelfEmployed)));
+    void ancillaryNeedsEmploymentThenUnemploymentAndIgnoresBenefitsAtTMinus2() {
+        assertEquals(ANCILLARY, classify(T, 20, true, UNEMPLOYED_ON_BENEFITS_T1, state(T - 2, false, Les_c4.EmployedOrSelfEmployed)));
+        assertEquals(ANCILLARY, classify(T, 20, true, UNEMPLOYED_ON_BENEFITS_T1, state(T - 2, true, Les_c4.EmployedOrSelfEmployed)));
     }
 
     @Test
     void notEligible() {
-        assertNull(classify(T, 17, true, UNEMPLOYED_ON_UC_T1, UNEMPLOYED_ON_UC_T2));                                // too young
-        assertNull(classify(T, 25, true, UNEMPLOYED_ON_UC_T1, UNEMPLOYED_ON_UC_T2));                                // too old
-        assertNull(classify(T, 20, false, UNEMPLOYED_ON_UC_T1, UNEMPLOYED_ON_UC_T2));                               // not at risk of work now
-        assertNull(classify(T, 20, true, state(T - 1, false, Les_c4.NotEmployed), UNEMPLOYED_ON_UC_T2));            // no UC at t-1
-        assertNull(classify(T, 20, true, state(T - 1, true, Les_c4.Student), UNEMPLOYED_ON_UC_T2));                 // student at t-1
-        assertNull(classify(T, 20, true, state(T - 1, true, Les_c4.EmployedOrSelfEmployed), UNEMPLOYED_ON_UC_T2));  // employed at t-1
-        assertNull(classify(T, 20, true, new YearState(T - 1, true, Les_c4.NotEmployed, false), UNEMPLOYED_ON_UC_T2)); // not at risk at t-1
-        assertNull(classify(T, 20, true, UNEMPLOYED_ON_UC_T1, state(T - 2, true, Les_c4.Student)));                 // student at t-2
-        assertNull(classify(T, 20, true, UNEMPLOYED_ON_UC_T1, state(T - 3, true, Les_c4.NotEmployed)));             // gap in history
-        assertNull(classify(T, 20, true, UNEMPLOYED_ON_UC_T1, null));                                               // no t-2 record
+        assertNull(classify(T, 17, true, UNEMPLOYED_ON_BENEFITS_T1, UNEMPLOYED_ON_BENEFITS_T2));                                // too young
+        assertNull(classify(T, 25, true, UNEMPLOYED_ON_BENEFITS_T1, UNEMPLOYED_ON_BENEFITS_T2));                                // too old
+        assertNull(classify(T, 20, false, UNEMPLOYED_ON_BENEFITS_T1, UNEMPLOYED_ON_BENEFITS_T2));                               // not at risk of work now
+        assertNull(classify(T, 20, true, state(T - 1, false, Les_c4.NotEmployed), UNEMPLOYED_ON_BENEFITS_T2));            // no benefits at t-1
+        assertNull(classify(T, 20, true, state(T - 1, true, Les_c4.Student), UNEMPLOYED_ON_BENEFITS_T2));                 // student at t-1
+        assertNull(classify(T, 20, true, state(T - 1, true, Les_c4.EmployedOrSelfEmployed), UNEMPLOYED_ON_BENEFITS_T2));  // employed at t-1
+        assertNull(classify(T, 20, true, new YearState(T - 1, true, Les_c4.NotEmployed, false), UNEMPLOYED_ON_BENEFITS_T2)); // not at risk at t-1
+        assertNull(classify(T, 20, true, UNEMPLOYED_ON_BENEFITS_T1, state(T - 2, true, Les_c4.Student)));                 // student at t-2
+        assertNull(classify(T, 20, true, UNEMPLOYED_ON_BENEFITS_T1, state(T - 3, true, Les_c4.NotEmployed)));             // gap in history
+        assertNull(classify(T, 20, true, UNEMPLOYED_ON_BENEFITS_T1, null));                                               // no t-2 record
     }
 
     @Test
